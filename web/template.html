@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Convert CSV to XLSX offline, keeping leading zeros, long IDs and formula-like values as text.">
+  <title>KeepCSV · CSV to Excel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%2307614e'/%3E%3Cpath d='M9 9h6v22H9zm9 10 7-10h7l-8 11 8 11h-7l-7-10z' fill='%23cdffad'/%3E%3C/svg%3E">
+  <style>/* KEEP_STYLE */</style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6Z"/><path d="m8.5 12 2.4 2.4 4.8-5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M13 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.3 2.4c-1.2.8-1.6 1.2-1.6 2.1M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.01"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 3h12l5 5v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM8 3v6h8V3M7 21v-8h10v8"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="shell mast-inner">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#09674f"/>
+          <path fill="#fff" d="M9 9h6v22H9z"/>
+          <path fill="#c1f49f" d="M18 19 25 9h7l-8 11 8 11h-7l-7-10z"/>
+        </svg>KeepCSV
+      </div>
+      <div class="actions">
+        <div class="privacy"><svg class="icon"><use href="#i-shield"/></svg><span data-i="local"></span></div>
+        <div class="languages" role="group" aria-label="Language">
+          <button id="en" lang="en">EN</button><button id="zh" lang="zh-CN">中文</button>
+        </div>
+        <button id="help" class="help plain" data-label="help"><svg class="icon"><use href="#i-help"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <noscript>Please enable JavaScript to use KeepCSV. 请启用 JavaScript。</noscript>
+    <div class="intro">
+      <div class="mobile-private"><svg class="icon"><use href="#i-shield"/></svg><span data-i="local"></span></div>
+      <h1><span data-i="title"></span> <em data-i="em"></em></h1>
+      <p data-i="subtitle"></p>
+    </div>
+    <div class="workspace">
+      <section class="input pane" aria-labelledby="source-title">
+        <h2 id="source-title" data-i="source"></h2>
+        <input id="file" type="file" accept=".csv,.tsv,.txt,.psv" hidden>
+        <div class="drop" id="drop">
+          <div id="welcome">
+            <svg class="art" width="116" height="80" viewBox="0 0 116 80" aria-hidden="true">
+              <g transform="rotate(-14 47 40)">
+                <rect x="22" y="12" width="46" height="57" rx="6" fill="#d6edda" stroke="#36826c" stroke-width="1.5"/>
+                <path d="M30 26h29m-29 7h20m-20 7h29m-29 7h15" stroke="#75ae9a" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g transform="rotate(8 63 38)">
+                <path d="M46 7h26l13 13v42a6 6 0 0 1-6 6H46a6 6 0 0 1-6-6V13a6 6 0 0 1 6-6Z" fill="#fff" stroke="#23755e" stroke-width="1.8"/>
+                <path d="M71 7v10a4 4 0 0 0 4 4h10" fill="#b9e9b6" stroke="#23755e" stroke-width="1.6"/>
+                <path d="M48 28h29v23H48z" fill="#eff9f2" stroke="#408972" stroke-width="1.5"/>
+                <path d="M48 28h29v7H48z" fill="#157156"/><path d="M48 43h29m-20-8v16" stroke="#408972" stroke-width="1.4"/>
+              </g>
+              <circle cx="84" cy="59" r="13" fill="#0b674f" stroke="#eff9f2" stroke-width="3"/>
+              <path d="M78.5 59h11M84 53.5v11" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/>
+              <path d="M16 7v8m-4-4h8M98 21v6m-3-3h6" stroke="#65a68f" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <strong data-i="drop"></strong>
+            <small data-i="types"></small>
+          </div>
+          <div id="chosen" hidden>
+            <svg class="icon"><use href="#i-file"/></svg>
+            <strong id="filename" dir="auto"></strong>
+            <small id="filesize"></small>
+          </div>
+          <button class="btn primary" id="choose"><svg class="icon"><use href="#i-plus"/></svg><span id="choose-label"></span></button>
+          <button class="plain paste-link" id="paste"><svg class="icon"><use href="#i-paste"/></svg><span id="paste-label"></span></button>
+        </div>
+        <div class="settings">
+          <label class="select-line"><span data-i="encoding"></span>
+            <span class="select"><select id="encoding"></select><svg class="icon"><use href="#i-chevron"/></svg></span>
+          </label>
+          <label class="select-line"><span data-i="delimiter"></span>
+            <span class="select"><select id="delimiter"></select><svg class="icon"><use href="#i-chevron"/></svg></span>
+          </label>
+          <label class="check-line"><input type="checkbox" id="header" checked><span data-i="header"></span></label>
+        </div>
+        <button class="plain reset" id="reset" hidden><span data-i="reset"></span></button>
+      </section>
+      <section class="output pane" aria-labelledby="output-title" id="output">
+        <div class="panel-title">
+          <h2 id="output-title" data-i="preview"></h2>
+          <span class="sample" id="sample" data-i="sample"></span>
+          <span class="dimensions" id="dimensions"></span>
+        </div>
+        <div id="status" class="sr" role="status" aria-live="polite"></div>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <div id="processing" class="placeholder">
+          <strong data-i="working"></strong>
+          <progress id="progress" max="100" data-label="working"></progress>
+          <button id="cancel" class="plain" data-i="cancel"></button>
+        </div>
+        <div id="problem" class="placeholder" role="alert" hidden>
+          <svg class="icon"><use href="#i-info"/></svg>
+          <strong data-i="failed"></strong>
+          <p id="message"></p>
+          <button id="retry" class="btn secondary" data-i="retry"></button>
+        </div>
+        <div id="result" hidden>
+          <div class="sheet">
+            <div class="table-wrap" tabindex="0" id="scroll" role="region" data-label="keys">
+              <table id="grid" data-label="preview"></table>
+            </div>
+            <div class="cell-info" aria-live="polite">
+              <span id="address"></span><span id="value" dir="auto"></span><span id="kind"></span>
+            </div>
+          </div>
+          <div class="legend">
+            <span class="swatch"></span>
+            <span id="hint-count"></span>
+            <button id="details" class="plain" data-i="details"></button>
+          </div>
+          <p id="limited" hidden></p>
+          <div class="save">
+            <div class="save-meta">
+              <svg class="icon"><use href="#i-table"/></svg>
+              <div><strong id="output-name" dir="auto"></strong><small id="output-size"></small></div>
+            </div>
+            <a class="btn primary" id="download" download><svg class="icon"><use href="#i-save"/></svg><span id="download-label"></span></a>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <span>KeepCSV v@@VERSION@@ <span class="separator">·</span> MIT</span>
+      <div>
+        <a class="plain" href="#" id="sample-download" download data-i="csv"></a>
+        <button id="about" class="plain" data-i="how"></button>
+        <!-- HOST_DOWNLOADS -->
+      </div>
+    </footer>
+  </main>
+  <dialog id="paste-dialog" aria-labelledby="paste-title">
+    <div class="dialog-title"><h2 id="paste-title" data-i="paste"></h2><button class="plain close" data-label="close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <label for="text-input" data-i="pasteInfo"></label>
+    <textarea id="text-input" rows="8" placeholder="SKU,Order ID&#10;000284,782945160203847261" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea>
+    <button class="btn primary" id="apply" data-i="apply" disabled></button>
+  </dialog>
+  <dialog id="details-dialog" aria-labelledby="details-title">
+    <div class="dialog-title"><h2 id="details-title" data-i="detailsTitle"></h2><button class="plain close" data-label="close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <p data-i="detailsInfo"></p>
+    <div id="breakdown"></div>
+    <p id="detected"></p>
+  </dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-title"><h2 id="help-title" data-i="how"></h2><button class="plain close" data-label="close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <h3 data-i="h1"></h3><p data-i="a1"></p>
+    <h3 data-i="h2"></h3><p data-i="a2"></p>
+    <h3 data-i="h3"></h3><p data-i="a3"></p>
+    <h3 data-i="h4"></h3><p data-i="a4"></p>
+  </dialog>
+  <script>/* KEEP_APP */</script>
+</body>
+</html>
