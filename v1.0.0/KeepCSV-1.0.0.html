@@ -1,0 +1,1791 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'; worker-src blob:; img-src data:; script-src 'sha256-uVUBWW+jfwaoMa2POaMxcL+uPrESLCIMMnx66o0gmlk='; style-src 'sha256-DbzS5EiVH/3Hn4dgXNm1JAlfYN4aMNkBzFSuymQe9L4='">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Convert CSV to XLSX offline, keeping leading zeros, long IDs and formula-like values as text.">
+  <title>KeepCSV · CSV to Excel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%2307614e'/%3E%3Cpath d='M9 9h6v22H9zm9 10 7-10h7l-8 11 8 11h-7l-7-10z' fill='%23cdffad'/%3E%3C/svg%3E">
+  <style>:root {
+  --ink: #142e29;
+  --green: #08664e;
+  --deep: #07503f;
+  --muted: #536964;
+  --line: #dce6e2;
+  --highlight: #fff4d6;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  color: var(--ink);
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    'Noto Sans CJK SC',
+    'Microsoft YaHei',
+    sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 52% 28%, #e8f5ed 0, transparent 64%), #f6f9f7;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+select,
+input[type='checkbox'] {
+  cursor: pointer;
+}
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+a {
+  color: var(--green);
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 3px solid #338989;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex: none;
+  vertical-align: middle;
+}
+.sr,
+.symbols {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.shell {
+  width: min(1136px, 92%);
+  margin-inline: auto;
+}
+.mast {
+  background: rgba(255, 255, 255, 0.88);
+  border-bottom: 1px solid var(--line);
+}
+.mast-inner,
+.brand,
+.actions,
+.privacy,
+.panel-title,
+.btn,
+.plain,
+.select-line,
+.check-line,
+.languages,
+.legend,
+.save,
+.save-meta,
+.cell-info,
+footer,
+footer div,
+.dialog-title {
+  display: flex;
+  align-items: center;
+}
+.mast-inner,
+.select-line,
+.save,
+footer,
+.dialog-title {
+  justify-content: space-between;
+}
+.mast-inner {
+  min-height: 76px;
+}
+.brand {
+  font-size: 1.38rem;
+  font-weight: 750;
+  letter-spacing: -0.065rem;
+  gap: 10px;
+}
+.actions {
+  gap: 24px;
+}
+.privacy {
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.privacy .icon {
+  color: var(--green);
+}
+.languages {
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f6f8f7;
+  gap: 2px;
+}
+.languages button {
+  min-height: 28px;
+  min-width: 44px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.languages button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 1px 4px #16372b20;
+  color: var(--green);
+}
+.plain {
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 550;
+  color: var(--green);
+  text-underline-offset: 4px;
+}
+.plain:hover {
+  text-decoration: underline;
+  color: var(--deep);
+}
+.help,
+.close {
+  width: 32px;
+  height: 32px;
+  color: var(--muted);
+  border-radius: 50%;
+}
+.help:hover,
+.close:hover {
+  background: #e8efea;
+}
+.help .icon,
+.close .icon {
+  width: 23px;
+  height: 23px;
+}
+.intro {
+  text-align: center;
+  padding: clamp(36px, 5.3vh, 64px) 0 36px;
+}
+h1 {
+  font-size: clamp(2.15rem, 4.2vw, 3.4rem);
+  font-weight: 720;
+  letter-spacing: -0.049em;
+  line-height: 1.15;
+}
+h1 em {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--green);
+  font-weight: 500;
+  letter-spacing: -0.042em;
+}
+:lang(zh) h1 {
+  letter-spacing: -0.045em;
+  font-weight: 750;
+  font-size: clamp(2rem, 3.9vw, 3.1rem);
+}
+:lang(zh) h1 em {
+  font: inherit;
+  color: var(--green);
+  margin-left: -0.25em;
+}
+.intro p {
+  font-size: 1.055rem;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(304px, 30.5%) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.pane {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px;
+  background: white;
+  box-shadow:
+    0 6px 16px #153d2d05,
+    0 1px 2px #153d2d04;
+}
+h2 {
+  font-size: 1.12rem;
+  font-weight: 660;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+:lang(zh) h2 {
+  letter-spacing: 0;
+}
+.input {
+  padding: 24px;
+  position: relative;
+}
+.drop {
+  margin-top: 18px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: #f2f9f4;
+  border: 1.5px dashed #92b9aa;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.drop:hover,
+.dragging {
+  border-color: var(--green);
+  background: #e8f6ed;
+}
+.dragging {
+  box-shadow: 0 0 0 4px #b7e5c9;
+}
+.art {
+  display: block;
+  margin: 0 auto 8px;
+  width: 106px;
+  height: 74px;
+}
+.drop strong,
+.drop small,
+.save-meta small,
+.save-meta strong {
+  display: block;
+}
+.drop small,
+.save-meta small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  margin-top: 4px;
+  line-height: 1.55;
+}
+.drop strong {
+  font-size: 1rem;
+  font-weight: 630;
+  overflow-wrap: anywhere;
+}
+#chosen {
+  padding: 14px 0 6px;
+}
+#chosen .icon {
+  width: 44px;
+  height: 44px;
+  color: var(--green);
+  margin-bottom: 10px;
+  stroke-width: 1.3;
+}
+#filename {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.btn {
+  gap: 9px;
+  justify-content: center;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 610;
+  line-height: 1.45;
+  transition: background 0.14s;
+}
+.primary {
+  color: white;
+  background: var(--green);
+  box-shadow: 0 2px 3px #11433014;
+}
+.primary:hover {
+  background: var(--deep);
+}
+.secondary {
+  color: var(--green);
+  background: #e6f2eb;
+}
+.secondary:hover {
+  background: #d5e8dc;
+}
+.drop .btn {
+  width: 100%;
+  margin: 16px auto 7px;
+}
+.paste-link {
+  margin: 0 auto;
+  padding: 6px 0;
+}
+.paste-link .icon {
+  width: 17px;
+  height: 17px;
+}
+.settings {
+  display: grid;
+  gap: 13px;
+  margin-top: 22px;
+}
+.select-line,
+.check-line {
+  font-size: 0.9rem;
+  font-weight: 500;
+  gap: 12px;
+}
+.select-line {
+  flex-wrap: wrap;
+}
+.select {
+  position: relative;
+  flex: 0 1 166px;
+  min-width: 0;
+}
+.select select {
+  appearance: none;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #cfdcd6;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  padding: 9px 29px 9px 11px;
+  height: 40px;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+.select .icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+.check-line {
+  gap: 10px;
+  cursor: pointer;
+  padding-top: 4px;
+  min-height: 26px;
+}
+.check-line input {
+  appearance: auto;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+  margin: 0;
+}
+.reset {
+  margin-top: 19px;
+  color: var(--muted);
+}
+.output {
+  padding: 24px 26px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.panel-title {
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.sample {
+  color: #146049;
+  background: #e7f5ea;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  line-height: 1.55;
+  border-radius: 20px;
+}
+.dimensions {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+#result {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.sheet {
+  border: 1px solid #d9e4de;
+  border-radius: 12px;
+  overflow: hidden;
+  min-width: 0;
+}
+.table-wrap {
+  overflow: auto;
+  max-height: 324px;
+  min-height: 259px;
+  scroll-padding: 42px 5px 5px 42px;
+}
+.table-wrap:focus-visible {
+  outline-offset: -3px;
+}
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  white-space: nowrap;
+  text-align: left;
+}
+#grid {
+  font-size: 0.895rem;
+}
+#grid th,
+#grid td {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+  line-height: 1.4;
+}
+#grid th {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  font-weight: 500;
+  text-align: center;
+  background: #f5f8f6;
+  font-variant-numeric: tabular-nums;
+}
+#grid th:first-child,
+#grid .corner {
+  min-width: 38px;
+  width: 38px;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+#grid thead th {
+  height: 34px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+#grid thead .corner {
+  height: 34px;
+  position: sticky;
+  top: 0;
+  cursor: default;
+  z-index: 3;
+  background: linear-gradient(to bottom right, #f5f8f6 0 73%, #cfddd6 74% 82%, #f5f8f6 83%);
+}
+#grid td {
+  height: 45px;
+  background: #fff;
+  cursor: cell;
+}
+#grid tr > *:last-child {
+  border-right: none;
+}
+#grid tbody tr:last-child > * {
+  border-bottom: none;
+}
+#grid td span {
+  white-space: pre;
+  display: block;
+  max-width: 238px;
+  min-width: 76px;
+  padding: 0 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 1.45em;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+#grid .header-row td {
+  background: #e9f3ed;
+  color: #174d3e;
+}
+#grid .header-row td span {
+  font-family: inherit;
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+#grid td.flagged {
+  background: var(--highlight);
+}
+#grid td.missing {
+  background: repeating-linear-gradient(135deg, #f9faf9 0 4px, #f0f3f1 4px 6px);
+}
+#grid tbody td:hover {
+  box-shadow: inset 0 0 0 1px #6eac92;
+}
+#grid td.active {
+  box-shadow: inset 0 0 0 2px #0a7758;
+  background: #e6f6e5;
+}
+.cell-info {
+  border-top: 1px solid var(--line);
+  min-height: 46px;
+  gap: 12px;
+  padding: 7px 13px;
+  line-height: 1.5;
+  background: #fcfdfc;
+  font-size: 0.875rem;
+}
+#address {
+  color: var(--green);
+  font-weight: 640;
+  border-right: 1px solid #d6e1dc;
+  min-width: 42px;
+  text-align: center;
+  padding-right: 12px;
+}
+#value {
+  font-family: var(--mono);
+  min-width: 0;
+  overflow-x: auto;
+  white-space: pre;
+  max-height: 5.5em;
+}
+#kind {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.legend {
+  gap: 9px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: 17px 0 20px;
+}
+.swatch {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 1px solid #e3ca82;
+  background: var(--highlight);
+  border-radius: 4px;
+}
+.legend .plain {
+  margin-left: auto;
+  white-space: nowrap;
+}
+#limited {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin: -8px 0 16px;
+}
+.save {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+  gap: 14px;
+  margin-top: auto;
+}
+.save-meta {
+  min-width: 0;
+  gap: 12px;
+}
+.save-meta .icon {
+  color: var(--green);
+  background: #e6f4eb;
+  width: 43px;
+  height: 46px;
+  padding: 10px;
+  border-radius: 10px;
+}
+.save-meta > div {
+  min-width: 0;
+}
+.save-meta strong {
+  font-size: 0.94rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+.save-meta small {
+  margin: 2px 0 0;
+}
+#download {
+  flex: none;
+}
+.notice {
+  border-radius: 10px;
+  background: #fff4d6;
+  padding: 10px 14px;
+  color: #7f4b08;
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+}
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  padding: 30px;
+  min-height: 320px;
+  flex: 1;
+}
+.placeholder p {
+  max-width: 36ch;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.placeholder .icon {
+  width: 40px;
+  height: 40px;
+  color: #98611f;
+}
+progress {
+  accent-color: var(--green);
+  width: min(300px, 100%);
+}
+footer {
+  flex-wrap: wrap;
+  margin: 25px 0 0;
+  padding-bottom: 32px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  gap: 16px;
+}
+footer div {
+  gap: 22px;
+  flex-wrap: wrap;
+}
+footer .plain {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+footer .plain:hover {
+  color: var(--green);
+}
+.separator {
+  padding: 0 6px;
+}
+dialog {
+  width: min(500px, 92%);
+  max-height: 88vh;
+  background: white;
+  color: var(--ink);
+  border: none;
+  padding: 28px;
+  border-radius: 20px;
+  box-shadow: 0 28px 60px #15372c30;
+}
+dialog::backdrop {
+  background: #0f2e2860;
+}
+.dialog-title {
+  gap: 20px;
+  margin-bottom: 16px;
+}
+.dialog-title h2 {
+  font-size: 1.3rem;
+}
+dialog p,
+dialog label {
+  color: var(--muted);
+  line-height: 1.6;
+}
+dialog h3 {
+  font-size: 1rem;
+  margin: 20px 0 6px;
+}
+dialog .btn {
+  margin-left: auto;
+}
+textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  border: 1px solid #cbdad2;
+  border-radius: 9px;
+  font: 1rem/1.55 var(--mono);
+  margin: 16px 0;
+  padding: 12px;
+}
+#breakdown {
+  margin: 21px 0;
+  overflow: auto;
+}
+#breakdown table {
+  font-size: 0.9rem;
+}
+#breakdown tr > * {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+#breakdown tr > *:not(:first-child) {
+  text-align: right;
+}
+#breakdown th {
+  background: #f3f8f5;
+}
+#detected {
+  font-size: 0.875rem;
+}
+@media (max-width: 1080px) {
+  .workspace {
+    gap: 16px;
+    grid-template-columns: minmax(280px, 31%) minmax(0, 1fr);
+  }
+  .pane {
+    padding: 20px;
+  }
+  .select {
+    flex-basis: 152px;
+  }
+  .select-line {
+    gap: 7px;
+  }
+  .select select {
+    padding-left: 9px;
+  }
+  .save .btn {
+    padding: 11px 14px;
+  }
+}
+@media (max-width: 850px) {
+  .shell {
+    width: min(700px, 92%);
+  }
+  .mast-inner {
+    min-height: 66px;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .input {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px 22px;
+    align-items: center;
+  }
+  .input h2 {
+    grid-column: 1/-1;
+  }
+  .settings,
+  .drop,
+  .reset {
+    margin-top: 0;
+  }
+  .reset {
+    grid-column: 1/-1;
+  }
+  .art {
+    display: none;
+  }
+  .intro {
+    padding: 30px 0 26px;
+  }
+  .intro p {
+    font-size: 1rem;
+  }
+  .drop .btn {
+    max-width: 270px;
+    margin: 12px auto 4px;
+  }
+  .drop {
+    padding: 14px;
+  }
+  #chosen {
+    padding-top: 0;
+  }
+}
+@media (max-width: 650px) {
+  .privacy {
+    display: none;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .brand {
+    font-size: 1.16rem;
+    gap: 8px;
+  }
+  .brand svg {
+    width: 32px;
+    height: 32px;
+  }
+  .mast-inner {
+    min-height: 62px;
+  }
+  .pane {
+    padding: 18px;
+    border-radius: 16px;
+  }
+  .intro {
+    padding: 25px 0 22px;
+    text-align: left;
+  }
+  h1 {
+    font-size: clamp(2.1rem, 7.2vw, 2.65rem);
+  }
+  h1 em {
+    display: block;
+  }
+  :lang(zh) h1 {
+    font-size: clamp(1.4rem, 5.8vw, 2rem);
+  }
+  :lang(zh) h1 em {
+    display: inline;
+  }
+  .intro p {
+    margin-top: 9px;
+    font-size: 0.97rem;
+  }
+  .input {
+    display: block;
+  }
+  .input h2 {
+    display: none;
+  }
+  .settings {
+    margin-top: 14px;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .select-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    min-width: 0;
+  }
+  .select select {
+    width: 100%;
+    height: 41px;
+    min-width: 0;
+  }
+  .check-line {
+    grid-column: 1/-1;
+  }
+  .reset {
+    margin-top: 12px;
+  }
+  .drop {
+    padding: 14px 12px 8px;
+  }
+  .drop strong {
+    font-size: 1rem;
+  }
+  #chosen .icon {
+    display: none;
+  }
+  .panel-title {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-size: 1.03rem;
+  }
+  .dimensions {
+    font-size: 0.8125rem;
+  }
+  .legend {
+    align-items: flex-start;
+    gap: 7px;
+  }
+  .legend .swatch {
+    margin-top: 3px;
+  }
+  .save {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 16px;
+  }
+  .save-meta .icon {
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+  }
+  #grid td span {
+    font-size: 0.875rem;
+    padding-inline: 10px;
+  }
+  #grid th:first-child,
+  #grid .corner {
+    width: 32px;
+    min-width: 32px;
+  }
+  .cell-info {
+    padding: 9px;
+    gap: 9px;
+  }
+  #address {
+    min-width: 32px;
+    padding-right: 8px;
+  }
+  dialog {
+    padding: 22px;
+  }
+  footer {
+    margin-top: 20px;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+  footer div {
+    gap: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+.mobile-private {
+  display: none;
+}
+@media (min-width: 851px) {
+  .input {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .drop {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+@media (max-width: 650px) {
+  .mobile-private {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+  .mobile-private .icon {
+    width: 16px;
+    height: 16px;
+  }
+  .legend {
+    text-wrap: pretty;
+  }
+  .intro {
+    padding: 18px 0;
+  }
+}
+@media (max-width: 370px) {
+  .dimensions {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  .panel-title {
+    row-gap: 4px;
+  }
+}
+</style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6Z"/><path d="m8.5 12 2.4 2.4 4.8-5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M13 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.3 2.4c-1.2.8-1.6 1.2-1.6 2.1M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.01"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 3h12l5 5v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM8 3v6h8V3M7 21v-8h10v8"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="shell mast-inner">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#09674f"/>
+          <path fill="#fff" d="M9 9h6v22H9z"/>
+          <path fill="#c1f49f" d="M18 19 25 9h7l-8 11 8 11h-7l-7-10z"/>
+        </svg>KeepCSV
+      </div>
+      <div class="actions">
+        <div class="privacy"><svg class="icon"><use href="#i-shield"/></svg><span data-i="local"></span></div>
+        <div class="languages" role="group" aria-label="Language">
+          <button id="en" lang="en">EN</button><button id="zh" lang="zh-CN">中文</button>
+        </div>
+        <button id="help" class="help plain" data-label="help"><svg class="icon"><use href="#i-help"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <noscript>Please enable JavaScript to use KeepCSV. 请启用 JavaScript。</noscript>
+    <div class="intro">
+      <div class="mobile-private"><svg class="icon"><use href="#i-shield"/></svg><span data-i="local"></span></div>
+      <h1><span data-i="title"></span> <em data-i="em"></em></h1>
+      <p data-i="subtitle"></p>
+    </div>
+    <div class="workspace">
+      <section class="input pane" aria-labelledby="source-title">
+        <h2 id="source-title" data-i="source"></h2>
+        <input id="file" type="file" accept=".csv,.tsv,.txt,.psv" hidden>
+        <div class="drop" id="drop">
+          <div id="welcome">
+            <svg class="art" width="116" height="80" viewBox="0 0 116 80" aria-hidden="true">
+              <g transform="rotate(-14 47 40)">
+                <rect x="22" y="12" width="46" height="57" rx="6" fill="#d6edda" stroke="#36826c" stroke-width="1.5"/>
+                <path d="M30 26h29m-29 7h20m-20 7h29m-29 7h15" stroke="#75ae9a" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g transform="rotate(8 63 38)">
+                <path d="M46 7h26l13 13v42a6 6 0 0 1-6 6H46a6 6 0 0 1-6-6V13a6 6 0 0 1 6-6Z" fill="#fff" stroke="#23755e" stroke-width="1.8"/>
+                <path d="M71 7v10a4 4 0 0 0 4 4h10" fill="#b9e9b6" stroke="#23755e" stroke-width="1.6"/>
+                <path d="M48 28h29v23H48z" fill="#eff9f2" stroke="#408972" stroke-width="1.5"/>
+                <path d="M48 28h29v7H48z" fill="#157156"/><path d="M48 43h29m-20-8v16" stroke="#408972" stroke-width="1.4"/>
+              </g>
+              <circle cx="84" cy="59" r="13" fill="#0b674f" stroke="#eff9f2" stroke-width="3"/>
+              <path d="M78.5 59h11M84 53.5v11" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/>
+              <path d="M16 7v8m-4-4h8M98 21v6m-3-3h6" stroke="#65a68f" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <strong data-i="drop"></strong>
+            <small data-i="types"></small>
+          </div>
+          <div id="chosen" hidden>
+            <svg class="icon"><use href="#i-file"/></svg>
+            <strong id="filename" dir="auto"></strong>
+            <small id="filesize"></small>
+          </div>
+          <button class="btn primary" id="choose"><svg class="icon"><use href="#i-plus"/></svg><span id="choose-label"></span></button>
+          <button class="plain paste-link" id="paste"><svg class="icon"><use href="#i-paste"/></svg><span id="paste-label"></span></button>
+        </div>
+        <div class="settings">
+          <label class="select-line"><span data-i="encoding"></span>
+            <span class="select"><select id="encoding"></select><svg class="icon"><use href="#i-chevron"/></svg></span>
+          </label>
+          <label class="select-line"><span data-i="delimiter"></span>
+            <span class="select"><select id="delimiter"></select><svg class="icon"><use href="#i-chevron"/></svg></span>
+          </label>
+          <label class="check-line"><input type="checkbox" id="header" checked><span data-i="header"></span></label>
+        </div>
+        <button class="plain reset" id="reset" hidden><span data-i="reset"></span></button>
+      </section>
+      <section class="output pane" aria-labelledby="output-title" id="output">
+        <div class="panel-title">
+          <h2 id="output-title" data-i="preview"></h2>
+          <span class="sample" id="sample" data-i="sample"></span>
+          <span class="dimensions" id="dimensions"></span>
+        </div>
+        <div id="status" class="sr" role="status" aria-live="polite"></div>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <div id="processing" class="placeholder">
+          <strong data-i="working"></strong>
+          <progress id="progress" max="100" data-label="working"></progress>
+          <button id="cancel" class="plain" data-i="cancel"></button>
+        </div>
+        <div id="problem" class="placeholder" role="alert" hidden>
+          <svg class="icon"><use href="#i-info"/></svg>
+          <strong data-i="failed"></strong>
+          <p id="message"></p>
+          <button id="retry" class="btn secondary" data-i="retry"></button>
+        </div>
+        <div id="result" hidden>
+          <div class="sheet">
+            <div class="table-wrap" tabindex="0" id="scroll" role="region" data-label="keys">
+              <table id="grid" data-label="preview"></table>
+            </div>
+            <div class="cell-info" aria-live="polite">
+              <span id="address"></span><span id="value" dir="auto"></span><span id="kind"></span>
+            </div>
+          </div>
+          <div class="legend">
+            <span class="swatch"></span>
+            <span id="hint-count"></span>
+            <button id="details" class="plain" data-i="details"></button>
+          </div>
+          <p id="limited" hidden></p>
+          <div class="save">
+            <div class="save-meta">
+              <svg class="icon"><use href="#i-table"/></svg>
+              <div><strong id="output-name" dir="auto"></strong><small id="output-size"></small></div>
+            </div>
+            <a class="btn primary" id="download" download><svg class="icon"><use href="#i-save"/></svg><span id="download-label"></span></a>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <span>KeepCSV v1.0.0 <span class="separator">·</span> MIT</span>
+      <div>
+        <a class="plain" href="#" id="sample-download" download data-i="csv"></a>
+        <button id="about" class="plain" data-i="how"></button>
+        <!-- HOST_DOWNLOADS -->
+      </div>
+    </footer>
+  </main>
+  <dialog id="paste-dialog" aria-labelledby="paste-title">
+    <div class="dialog-title"><h2 id="paste-title" data-i="paste"></h2><button class="plain close" data-label="close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <label for="text-input" data-i="pasteInfo"></label>
+    <textarea id="text-input" rows="8" placeholder="SKU,Order ID&#10;000284,782945160203847261" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea>
+    <button class="btn primary" id="apply" data-i="apply" disabled></button>
+  </dialog>
+  <dialog id="details-dialog" aria-labelledby="details-title">
+    <div class="dialog-title"><h2 id="details-title" data-i="detailsTitle"></h2><button class="plain close" data-label="close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <p data-i="detailsInfo"></p>
+    <div id="breakdown"></div>
+    <p id="detected"></p>
+  </dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-title"><h2 id="help-title" data-i="how"></h2><button class="plain close" data-label="close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <h3 data-i="h1"></h3><p data-i="a1"></p>
+    <h3 data-i="h2"></h3><p data-i="a2"></p>
+    <h3 data-i="h3"></h3><p data-i="a3"></p>
+    <h3 data-i="h4"></h3><p data-i="a4"></p>
+  </dialog>
+  <script>(() => {
+  // <define:__EXAMPLES__>
+  var define_EXAMPLES_default = { en: 'SKU,Order ID,Ship date,Bin,Note\n000284,782945160203847261,03-04,1E10,"Aisle 2, top shelf"\n007150,782945160203847262,06-12,3E04,=2+2\n003021,782945160203847263,10-08,7E05,"First line\nSecond line"\n000618,782945160203847264,11-01,9E12,"  keep both spaces  "\n', zh: '商品编号,订单号,发货日期,库位,备注\n000284,782945160203847261,03-04,1E10,"二号架, 上层"\n007150,782945160203847262,06-12,3E04,=2+2\n003021,782945160203847263,10-08,7E05,"分两行\n第二行"\n000618,782945160203847264,11-01,9E12,"  保留两端空格  "\n' };
+
+  // web/messages.mjs
+  var messages = {
+    en: {
+      page: "KeepCSV · CSV to Excel",
+      local: "Files stay on your device",
+      help: "Help",
+      title: "CSV to Excel.",
+      em: "Every digit intact.",
+      subtitle: "Keep leading zeros, long IDs and dates exactly as written. Every cell is saved as text.",
+      source: "Input file",
+      drop: "Drop your CSV here",
+      types: "CSV, TSV or TXT · up to 32 MiB",
+      choose: "Choose file",
+      replace: "Change file",
+      paste: "Paste data",
+      edit: "Edit pasted data",
+      keys: "Move between cells with the arrow keys",
+      encoding: "Encoding",
+      delimiter: "Delimiter",
+      header: "Use first row as header",
+      reset: "Clear file and show sample",
+      auto: "Auto",
+      comma: "Comma",
+      tab: "Tab",
+      semicolon: "Semicolon",
+      pipe: "Pipe",
+      preview: "Excel preview",
+      sample: "Sample",
+      details: "See details",
+      previewMeta: (r, c) => `${r} ${r === "1" ? "row" : "rows"} × ${c} ${c === "1" ? "column" : "columns"}`,
+      limited: (r, c) => `Showing ${r} rows × ${c} columns. The download includes the entire file.`,
+      working: "Preparing your workbook…",
+      cancel: "Cancel",
+      retry: "Try again",
+      failed: "Could not convert this file",
+      close: "Close",
+      finished: "Your workbook is ready.",
+      hints: (n) => n === "1" ? "1 value may change in a CSV viewer" : `${n} values may change in a CSV viewer`,
+      noHints: "All cells will be saved as text",
+      empty: "Empty field",
+      plain: "Text",
+      clipped: "Preview shortened",
+      zero: "Leading zero",
+      long: "Long number",
+      date: "Date-like",
+      formula: "Formula prefix",
+      space: "Outer spaces",
+      scientific: "Scientific notation",
+      missing: "Missing field",
+      uneven: (count, row, fields, expected) => `${count} uneven row(s). Row ${row} has ${fields} fields. The first row has ${expected}. Check the delimiter. All fields are kept.`,
+      ambiguous: "More than one delimiter fits. Check the columns or choose a delimiter manually.",
+      download: "Download XLSX",
+      demo: "Download sample XLSX",
+      csv: "Sample CSV",
+      xlsx: "Excel · All text",
+      how: "How it works",
+      pasteInfo: "Paste comma-separated text or cells copied from a spreadsheet.",
+      apply: "Use pasted data",
+      detailsTitle: "Text conversion report",
+      detailsInfo: "Shaded cells resemble values a spreadsheet may reinterpret. Each field counts once. These hints never change the output.",
+      kind: "Pattern",
+      number: "Count",
+      first: "First cell",
+      h1: "How are my values preserved?",
+      a1: "KeepCSV writes every field as a text cell. Even =2+2 stays literal. Numbers will not sum until you convert them to numbers. A header freezes the first row and adds filters to multi-row files.",
+      h2: "Why does the preview look wrong?",
+      a2: "Check the delimiter and encoding. Auto uses UTF-8 or a UTF-16 byte order mark. Select GB18030 for many older Chinese exports. Lost digits in an already modified CSV cannot be restored.",
+      h3: "Does my file leave this device?",
+      a3: "Conversion runs in your browser. No data is uploaded. Clear the file to discard the active workbook. The standalone HTML also works without an internet connection.",
+      h4: "What are the limits?",
+      a4: "The browser accepts one file up to 32 MiB, with at most 192 MiB of sheet XML. For larger files, use the CLI. Both check Excel limits. The preview shortens long values and shows up to 100 rows and 24 columns.",
+      errors: {
+        EMPTY: "No records found. Choose a non-empty file.",
+        ENCODING: "Cannot read these characters. Check the encoding or try GB18030 for a Chinese export.",
+        BOM_MISMATCH: "The encoding conflicts with the file’s byte order mark. Choose Auto.",
+        UTF32: "Save the file as UTF-8. UTF-32 is not supported.",
+        QUOTE: "Unexpected quote. Quote the entire field and double any internal quotes.",
+        UNCLOSED: "A quoted field is missing its closing quote.",
+        AFTER_QUOTE: "Expected a separator or newline after a closing quote. Check the delimiter.",
+        CONTROL: "Unsupported control character. Check the encoding or remove control characters.",
+        CELL_LENGTH: "A cell exceeds the Excel limit of 32,767 UTF-16 units.",
+        LINE_FEEDS: "A cell has more than 253 line feeds.",
+        COLUMNS: "A row has more than 16,384 fields.",
+        ROWS: "The file has more than 1,048,576 rows.",
+        ZIP_SIZE: "This workbook is too large. Split the input.",
+        WEB_SIZE: "Sheet XML exceeds the 192 MiB browser limit. Split the input or use the CLI.",
+        FILE_SIZE: "This file is larger than 32 MiB. Split the input or use the CLI.",
+        MULTIPLE: "Drop just one file at a time.",
+        FORMAT: "Choose a plain-text file such as CSV or TSV, not an existing workbook.",
+        WORKER: "The converter could not start. Open the standalone file in a recent browser.",
+        READ: "Unable to read the input. Choose the file again or use the CLI."
+      }
+    },
+    zh: {
+      page: "KeepCSV · CSV 转 Excel",
+      local: "文件仅在本机处理",
+      help: "帮助",
+      title: "CSV 转 Excel，",
+      em: "每一位都保留。",
+      subtitle: "前导零、长订单号和日期都按原文保存，每个单元格都是文本。",
+      source: "导入数据",
+      drop: "拖放 CSV 文件到这里",
+      types: "CSV、TSV 或 TXT · 最大 32 MiB",
+      choose: "选择文件",
+      replace: "更换文件",
+      paste: "粘贴数据",
+      edit: "编辑粘贴内容",
+      keys: "使用方向键在单元格之间移动",
+      encoding: "文件编码",
+      delimiter: "分隔符",
+      header: "首行作为表头",
+      reset: "清除文件并恢复示例",
+      auto: "自动",
+      comma: "逗号",
+      tab: "制表符",
+      semicolon: "分号",
+      pipe: "竖线",
+      preview: "工作簿预览",
+      sample: "示例",
+      details: "查看明细",
+      previewMeta: (r, c) => `${r} 行 × ${c} 列`,
+      limited: (r, c) => `仅预览前 ${r} 行、${c} 列，下载文件包含全部数据。`,
+      working: "正在生成工作簿…",
+      cancel: "取消",
+      retry: "重试",
+      failed: "无法转换该文件",
+      close: "关闭",
+      finished: "工作簿已准备好。",
+      hints: (n) => `打开 CSV 时，${n} 个值可能被改写`,
+      noHints: "全部单元格都将按文本保存",
+      empty: "空字段",
+      plain: "文本",
+      clipped: "预览已截短",
+      zero: "前导零",
+      long: "长数字",
+      date: "类似日期",
+      formula: "公式前缀",
+      space: "首尾空白",
+      scientific: "科学计数法",
+      missing: "缺少字段",
+      uneven: (count, row, fields, expected) => `有 ${count} 行与首行的列数不同。第 ${row} 行有 ${fields} 列，首行有 ${expected} 列。请检查分隔符，已保留全部字段。`,
+      ambiguous: "检测到多种可能的分隔符。请核对预览，必要时手动选择。",
+      download: "下载 XLSX",
+      demo: "下载示例 XLSX",
+      csv: "下载示例 CSV",
+      xlsx: "Excel · 纯文本",
+      how: "使用说明",
+      pasteInfo: "粘贴用逗号分隔的文本，或从电子表格中复制的单元格。",
+      apply: "使用粘贴的数据",
+      detailsTitle: "文本保护明细",
+      detailsInfo: "底色标出了表格软件可能自动改写的内容。每个字段只统计一次，提示不影响导出结果。",
+      kind: "类型",
+      number: "数量",
+      first: "首个位置",
+      h1: "如何保留原文？",
+      a1: "所有字段均写为文本，连 =2+2 也会原样显示。需要求和时，请在表格软件中将对应列转为数字。勾选表头后会冻结首行，多行文件还会启用筛选。",
+      h2: "为什么预览有乱码或分列异常？",
+      a2: "检查编码和分隔符。自动模式接受 UTF-8 或带字节顺序标记的 UTF-16。旧版中文系统导出的文件可尝试 GB18030。原文件中已经丢失的数字无法恢复。",
+      h3: "文件会上传吗？",
+      a3: "不会。转换完全在当前浏览器内运行，清除文件后会释放当前工作簿。下载独立 HTML 版后可以断网使用。",
+      h4: "文件大小有限制吗？",
+      a4: "网页一次处理一个不超过 32 MiB 的文件，工作表 XML 最多 192 MiB。大文件请用命令行。两种版本都会检查 Excel 上限。网页只预览前 100 行、24 列，过长的内容在预览中会截短。",
+      errors: {
+        EMPTY: "没有找到数据，请选择非空文件。",
+        ENCODING: "无法按当前编码读取。请检查编码，旧版中文系统导出的文件可尝试 GB18030。",
+        BOM_MISMATCH: "指定编码与文件的字节顺序标记冲突。请选择自动模式。",
+        UTF32: "暂不支持 UTF-32，请先将原始数据另存为 UTF-8。",
+        QUOTE: "字段内出现了未转义的引号。请用双引号包裹整个字段，并将内部双引号写成两个。",
+        UNCLOSED: "带引号的字段缺少结束引号。",
+        AFTER_QUOTE: "结束引号后应为分隔符或换行。请检查分隔符。",
+        CONTROL: "含有不支持的控制字符。请检查编码，或移除控制字符。",
+        CELL_LENGTH: "该单元格超出 Excel 的 32,767 个 UTF-16 代码单元上限。",
+        LINE_FEEDS: "该单元格的换行符数量超过 253 个。",
+        COLUMNS: "该行超过 16,384 列。",
+        ROWS: "文件超过 1,048,576 行。",
+        ZIP_SIZE: "工作簿过大，请拆分原始文件。",
+        WEB_SIZE: "工作表 XML 超出网页的 192 MiB 限制。请拆分文件或使用命令行。",
+        FILE_SIZE: "文件大于 32 MiB。请拆分文件或使用命令行。",
+        MULTIPLE: "一次只能拖放一个文件。",
+        FORMAT: "请选择 CSV、TSV 等纯文本文件，不能直接导入已有的工作簿。",
+        WORKER: "无法启动转换器，请用新版浏览器打开离线 HTML 文件。",
+        READ: "读取失败，请重新选择原文件或使用命令行。"
+      }
+    }
+  };
+
+  // src/errors.mjs
+  function columnName(n) {
+    let name = "";
+    for (; n > 0; n = Math.floor((n - 1) / 26)) {
+      name = String.fromCharCode(65 + (n - 1) % 26) + name;
+    }
+    return name;
+  }
+
+  // src/csv.mjs
+  var delimiters = Object.freeze({ comma: ",", tab: "	", semicolon: ";", pipe: "|" });
+  var encodings = Object.freeze([
+    "utf-8",
+    "utf-16le",
+    "utf-16be",
+    "gb18030",
+    "big5",
+    "shift_jis",
+    "euc-kr",
+    "windows-1252"
+  ]);
+
+  // src/zip.mjs
+  var encoder = new TextEncoder();
+  var crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
+    for (let i = 0; i < 8; i++) n = n >>> 1 ^ (n & 1 ? 3988292384 : 0);
+    return n;
+  });
+
+  // src/workbook.mjs
+  var XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  var SS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+  var REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  var PKG = "http://schemas.openxmlformats.org/package/2006";
+  var TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml";
+  var encoder2 = new TextEncoder();
+  var contentTypes = `${XML}<Types xmlns="${PKG}/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/xl/workbook.xml" ContentType="${TYPE}.sheet.main+xml"/>
+<Override PartName="/xl/worksheets/sheet1.xml" ContentType="${TYPE}.worksheet+xml"/>
+<Override PartName="/xl/styles.xml" ContentType="${TYPE}.styles+xml"/>
+</Types>`;
+  var rootRel = `${XML}<Relationships xmlns="${PKG}/relationships">
+<Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+  var bookRel = `${XML}<Relationships xmlns="${PKG}/relationships">
+<Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/>
+<Relationship Id="rId2" Type="${REL}/styles" Target="styles.xml"/>
+</Relationships>`;
+  var book = `${XML}<workbook xmlns="${SS}" xmlns:r="${REL}">
+<sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+  var styles = `${XML}<styleSheet xmlns="${SS}">
+<fonts count="2">
+<font><sz val="11"/><name val="Calibri"/></font>
+<font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font>
+</fonts>
+<fills count="3">
+<fill><patternFill patternType="none"/></fill>
+<fill><patternFill patternType="gray125"/></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FF115949"/><bgColor indexed="64"/></patternFill></fill>
+</fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="4">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment wrapText="1"/></xf>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+  // web/app.mjs
+  var examples = define_EXAMPLES_default;
+  var $ = (id) => document.getElementById(id);
+  var show = (id, visible) => $(id).hidden = !visible;
+  var text = (id, value) => $(id).textContent = value;
+  var make = (tag, value) => {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    return node;
+  };
+  var limit = 32 * 1024 * 1024;
+  var state = {
+    lang: /^zh\b/i.test(navigator.language) ? "zh" : "en",
+    file: null,
+    pasted: null,
+    worker: null,
+    workerURL: null,
+    data: null,
+    url: null,
+    sampleUrl: null,
+    error: null,
+    selection: null
+  };
+  var t;
+  var format;
+  var friendly = (name) => name.replaceAll("_", "-").toUpperCase();
+  var size = (bytes) => bytes < 1024 ? bytes + " B" : bytes < 1048576 ? (bytes / 1024).toFixed(1) + " KiB" : (bytes / 1048576).toFixed(1) + " MiB";
+  function options() {
+    return {
+      encoding: $("encoding").value,
+      delimiter: $("delimiter").value,
+      header: $("header").checked
+    };
+  }
+  function selector(id, values, formatName, detected) {
+    const el = $(id);
+    const value = el.value || "auto";
+    const name = detected ? `${t.auto} · ${formatName(detected)}` : t.auto;
+    el.replaceChildren(new Option(name, "auto"), ...values.map((v) => new Option(formatName(v), v)));
+    el.value = value;
+  }
+  function controls() {
+    const stats = state.data?.stats;
+    selector("encoding", encodings, friendly, stats?.encoding);
+    selector("delimiter", Object.keys(delimiters), (key) => t[key], stats?.delimiter);
+    show("chosen", !!state.file);
+    show("welcome", !state.file);
+    show("reset", !!state.file || !!state.error);
+    text("choose-label", state.file ? t.replace : t.choose);
+    text("filename", state.file?.name || "");
+    text("paste-label", state.pasted === null ? t.paste : t.edit);
+    text("filesize", state.file ? size(state.file.size) : "");
+    show("sample", !state.file && !state.error);
+  }
+  function setLanguage(lang) {
+    state.lang = lang;
+    t = messages[lang];
+    const locale = lang === "zh" ? "zh-CN" : "en";
+    document.documentElement.lang = locale;
+    document.title = t.page;
+    format = new Intl.NumberFormat(locale).format;
+    document.querySelectorAll("[data-i]").forEach((el) => el.textContent = t[el.dataset.i]);
+    document.querySelectorAll("[data-label]").forEach((el) => {
+      el.setAttribute("aria-label", t[el.dataset.label]);
+      el.title = t[el.dataset.label];
+    });
+    for (const id of ["en", "zh"]) $(id).setAttribute("aria-pressed", String(id === lang));
+    if (state.sampleUrl) URL.revokeObjectURL(state.sampleUrl);
+    state.sampleUrl = URL.createObjectURL(
+      new Blob(["\uFEFF", examples[lang]], { type: "text/csv;charset=utf-8" })
+    );
+    $("sample-download").href = state.sampleUrl;
+    $("sample-download").download = lang === "zh" ? "orders.zh-CN.csv" : "orders.csv";
+    controls();
+    if (!state.file && !state.error) run();
+    else if (state.error) renderError();
+    else if (state.data) render();
+  }
+  function clear() {
+    state.worker?.terminate();
+    if (state.workerURL) URL.revokeObjectURL(state.workerURL);
+    state.worker = state.workerURL = null;
+    if (state.url) URL.revokeObjectURL(state.url);
+    state.url = state.data = state.error = state.selection = null;
+    $("download").removeAttribute("href");
+    $("download").removeAttribute("download");
+    $("output-name").removeAttribute("title");
+    $("grid").replaceChildren();
+    $("breakdown").replaceChildren();
+    for (const id of [
+      "dimensions",
+      "address",
+      "value",
+      "kind",
+      "notice",
+      "output-name",
+      "output-size",
+      "hint-count",
+      "message",
+      "status",
+      "detected",
+      "limited"
+    ])
+      text(id, "");
+    for (const id of ["notice", "processing", "result", "problem"]) show(id, false);
+  }
+  function renderError() {
+    const { code, details: details2 } = state.error;
+    const prefix = details2?.cell ? details2.cell + " · " : "";
+    text("message", prefix + (t.errors[code] || t.errors.READ));
+    show("problem", true);
+  }
+  function fail(code, details2) {
+    clear();
+    state.error = { code, details: details2 };
+    controls();
+    renderError();
+  }
+  function selectCell(td) {
+    state.selection?.classList.remove("active");
+    state.selection = td;
+    td.classList.add("active");
+    const row = Number(td.dataset.row), col = Number(td.dataset.col);
+    const cell = state.data.preview[row][col];
+    text("address", columnName(col + 1) + (row + 1));
+    text("value", !cell ? t.missing : cell.text ? cell.text + (cell.clipped ? "…" : "") : t.empty);
+    text("kind", cell?.clipped ? t.clipped : t[cell?.kind || "plain"]);
+    $("value").scrollLeft = 0;
+    $("value").scrollTop = 0;
+  }
+  function drawTable() {
+    const { stats, preview } = state.data;
+    const columns = Math.min(24, stats.columns);
+    const grid = $("grid");
+    grid.replaceChildren();
+    const head = grid.createTHead().insertRow();
+    head.append(make("td", ""));
+    head.cells[0].className = "corner";
+    for (let i = 1; i <= columns; i++) head.append(make("th", columnName(i)));
+    const body = grid.createTBody();
+    let initial = null;
+    preview.forEach((row, i) => {
+      const tr = body.insertRow();
+      if (i === 0 && $("header").checked) tr.className = "header-row";
+      const number = make("th", String(i + 1));
+      number.scope = "row";
+      tr.append(number);
+      for (let j = 0; j < columns; j++) {
+        const item = row[j];
+        const td = tr.insertCell();
+        td.dataset.row = String(i);
+        td.dataset.col = String(j);
+        const brief = item?.text.replace(/\r\n|[\r\n]/g, " ↵ ").replaceAll("	", " ⇥ ");
+        const content = make("span", item ? brief + (item.clipped ? "…" : "") : "");
+        content.dir = "auto";
+        td.append(content);
+        if (!item) td.className = "missing";
+        if (item?.kind) {
+          td.className = "flagged";
+          td.title = t[item.kind];
+          initial ?? (initial = td);
+        }
+      }
+    });
+    const scroller = $("scroll");
+    scroller.scrollTop = 0;
+    scroller.scrollLeft = 0;
+    const first = body.rows[0].cells[1];
+    const target = initial && Number(initial.dataset.row) < 5 && Number(initial.dataset.col) < 3 ? initial : first;
+    selectCell(target);
+  }
+  function render() {
+    const { stats: s, preview, blob } = state.data;
+    controls();
+    const name = state.file?.name || "orders.csv";
+    const base = name.replace(/\.[^.]+$/u, "") || "data";
+    const output = base + ".xlsx";
+    const notes = [];
+    if (s.ambiguous) notes.push(t.ambiguous);
+    if (s.uneven)
+      notes.push(
+        t.uneven(
+          format(s.uneven),
+          format(s.firstUneven.row),
+          format(s.firstUneven.fields),
+          format(s.firstWidth)
+        )
+      );
+    show("notice", notes.length > 0);
+    text("notice", notes.join(" "));
+    text("dimensions", t.previewMeta(format(s.rows), format(s.columns)));
+    text("output-name", output);
+    $("output-name").title = output;
+    text("output-size", t.xlsx + " · " + size(blob.size));
+    text("hint-count", s.highlighted ? t.hints(format(s.highlighted)) : t.noHints);
+    document.querySelector(".swatch").hidden = !s.highlighted;
+    text("download-label", state.file ? t.download : t.demo);
+    const button = $("download");
+    button.href = state.url;
+    button.download = output;
+    show("limited", s.rows > preview.length || s.columns > 24);
+    text("limited", t.limited(preview.length, Math.min(24, s.columns)));
+    show("result", true);
+    drawTable();
+    text("status", t.finished + " " + $("dimensions").textContent);
+  }
+  function run() {
+    clear();
+    controls();
+    const file = state.file || new File([examples[state.lang]], "orders.csv");
+    if (file.size > limit) return fail("FILE_SIZE");
+    if (/\.(xlsx?|xlsm|xlsb|ods|numbers|zip|pdf)$/i.test(file.name)) return fail("FORMAT");
+    show("processing", true);
+    $("progress").value = 0;
+    try {
+      state.workerURL = URL.createObjectURL(new Blob(['(() => {\n  // src/errors.mjs\n  function columnName(n) {\n    let name = "";\n    for (; n > 0; n = Math.floor((n - 1) / 26)) {\n      name = String.fromCharCode(65 + (n - 1) % 26) + name;\n    }\n    return name;\n  }\n  var messages = {\n    EMPTY: "No records found. Choose a non-empty file.",\n    ENCODING: "Cannot decode the input. Check the encoding. For older Chinese exports, try GB18030.",\n    BOM_MISMATCH: "The selected encoding conflicts with the byte order mark. Switch to Auto.",\n    UTF32: "UTF-32 is not supported. Save the original as UTF-8 first.",\n    QUOTE: "Unexpected quote in an unquoted field. Quote the entire field and double any internal quotes.",\n    UNCLOSED: "Quoted field has no closing quote.",\n    AFTER_QUOTE: "Expected a separator or line break after a closing quote. Check the delimiter.",\n    CONTROL: "Unsupported character in an XML cell. Check the file encoding or remove control characters.",\n    CELL_LENGTH: "This cell exceeds the Excel limit of 32,767 UTF-16 units.",\n    LINE_FEEDS: "This cell exceeds the Excel limit of 253 line feeds.",\n    COLUMNS: "This record exceeds the Excel limit of 16,384 columns.",\n    ROWS: "This file exceeds the Excel limit of 1,048,576 rows, including any header.",\n    RAGGED: "The field count differs from the first record.",\n    ZIP_SIZE: "The workbook exceeds the supported ZIP32 size. Split the file and try again.",\n    WEB_SIZE: "This sheet exceeds the browser safety limit. Use the command-line tool or split the file."\n  };\n  var KeepCSVError = class extends Error {\n    constructor(code, details = {}) {\n      const { row, column } = details;\n      const cell2 = row && column ? columnName(column) + row : void 0;\n      const place = cell2 ? cell2 + ": " : row ? `Record ${row}: ` : "";\n      super(place + messages[code]);\n      this.name = "KeepCSVError";\n      this.code = code;\n      this.details = { ...details, ...cell2 ? { cell: cell2 } : {} };\n    }\n  };\n\n  // src/csv.mjs\n  var delimiters = Object.freeze({ comma: ",", tab: "	", semicolon: ";", pipe: "|" });\n  var encodings = Object.freeze([\n    "utf-8",\n    "utf-16le",\n    "utf-16be",\n    "gb18030",\n    "big5",\n    "shift_jis",\n    "euc-kr",\n    "windows-1252"\n  ]);\n  var BLOCK = 65536;\n  var MAX_FIELD = 32767;\n  function selectEncoding(bytes, requested) {\n    const [a, b, c, d] = bytes;\n    if (a === 0 && b === 0 && c === 254 && d === 255 || a === 255 && b === 254 && c === 0 && d === 0) {\n      throw new KeepCSVError("UTF32");\n    }\n    const bom = a === 239 && b === 187 && c === 191 ? "utf-8" : a === 255 && b === 254 ? "utf-16le" : a === 254 && b === 255 ? "utf-16be" : null;\n    if (bom && requested !== "auto" && requested !== bom) {\n      throw new KeepCSVError("BOM_MISMATCH");\n    }\n    return bom || (requested === "auto" ? "utf-8" : requested);\n  }\n  function sniff(text, partial = false) {\n    const names = Object.keys(delimiters);\n    const records2 = [];\n    let counts = names.map(() => 0);\n    let quoted = false, content = false;\n    for (let i = 0; i < text.length && records2.length < 32; i++) {\n      const c = text[i];\n      if (c === \'"\') {\n        if (quoted && text[i + 1] === \'"\') i++;\n        else quoted = !quoted;\n        content = true;\n      } else if (!quoted && (c === "\\r" || c === "\\n")) {\n        if (content) records2.push(counts);\n        counts = names.map(() => 0);\n        content = false;\n      } else {\n        if (!quoted) {\n          if (c === ",") counts[0]++;\n          if (c === "	") counts[1]++;\n          if (c === ";") counts[2]++;\n          if (c === "|") counts[3]++;\n        }\n        content = true;\n      }\n    }\n    if (content && records2.length < 32 && (!partial || !records2.length)) records2.push(counts);\n    const candidates = names.map((name, i) => {\n      const frequencies = /* @__PURE__ */ new Map();\n      let present = 0, consistent = 0, width = 0;\n      for (const record of records2) {\n        const n = record[i];\n        if (!n) continue;\n        present++;\n        const f = 1 + (frequencies.get(n) || 0);\n        frequencies.set(n, f);\n        if (f > consistent || f === consistent && n > width) {\n          consistent = f;\n          width = n;\n        }\n      }\n      return { name, present, consistent, width };\n    }).sort((a, b) => b.consistent - a.consistent || b.present - a.present || b.width - a.width);\n    const [best, second] = candidates;\n    return {\n      delimiter: best.name,\n      ambiguous: !!best.present && best.consistent === second.consistent && best.present === second.present\n    };\n  }\n  var Parser = class {\n    constructor(delimiter) {\n      this.delimiter = delimiter;\n      this.quoted = false;\n      this.closed = false;\n      this.afterCR = false;\n      this.field = "";\n      this.record = [];\n      this.row = 1;\n    }\n    fail(code) {\n      throw new KeepCSVError(code, { row: this.row, column: this.record.length + 1 });\n    }\n    add(value) {\n      if (this.field.length + value.length > MAX_FIELD) this.fail("CELL_LENGTH");\n      this.field += value;\n    }\n    finishField() {\n      if (this.record.length >= 16384) this.fail("COLUMNS");\n      if (/[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\ufffe\\uffff]/u.test(this.field)) this.fail("CONTROL");\n      if (this.field.length > 253 && (this.field.match(/\\n/g)?.length || 0) > 253)\n        this.fail("LINE_FEEDS");\n      this.record.push(this.field);\n      this.field = "";\n      this.closed = false;\n    }\n    finishRecord() {\n      if (this.row > 1048576) this.fail("ROWS");\n      this.finishField();\n      const record = this.record;\n      this.record = [];\n      this.row++;\n      return record;\n    }\n    *push(text, final) {\n      let start = 0;\n      for (let i = 0; i < text.length; i++) {\n        const c = text[i];\n        if (this.afterCR) {\n          this.afterCR = false;\n          if (c === "\\n") {\n            start = i + 1;\n            continue;\n          }\n        }\n        if (this.quoted) {\n          if (c === \'"\') {\n            this.add(text.slice(start, i));\n            this.quoted = false;\n            this.closed = true;\n            start = i + 1;\n          }\n          continue;\n        }\n        if (c === this.delimiter || c === "\\r" || c === "\\n") {\n          this.add(text.slice(start, i));\n          if (c === this.delimiter) this.finishField();\n          else {\n            yield this.finishRecord();\n            this.afterCR = c === "\\r";\n          }\n          start = i + 1;\n        } else if (c === \'"\') {\n          if (this.closed) {\n            this.add(\'"\');\n            this.closed = false;\n          } else if (this.field || i !== start) this.fail("QUOTE");\n          this.quoted = true;\n          start = i + 1;\n        } else if (this.closed) this.fail("AFTER_QUOTE");\n      }\n      this.add(text.slice(start));\n      if (final) {\n        if (this.quoted) this.fail("UNCLOSED");\n        if (this.field || this.closed || this.record.length) yield this.finishRecord();\n        if (this.row === 1) this.fail("EMPTY");\n      }\n    }\n  };\n  function decode(decoder, block, final) {\n    try {\n      return decoder.decode(block, { stream: !final });\n    } catch {\n      throw new KeepCSVError("ENCODING", { encoding: decoder.encoding });\n    }\n  }\n  async function* blocks(source) {\n    if (source instanceof Uint8Array) source = [source];\n    if (!source?.[Symbol.asyncIterator] && !source?.[Symbol.iterator]) {\n      throw new TypeError("Expected bytes or a stream of Uint8Array chunks.");\n    }\n    let head = new Uint8Array(BLOCK), used = 0;\n    for await (let bytes of source) {\n      if (!(bytes instanceof Uint8Array)) throw new TypeError("Input chunks must be Uint8Array.");\n      if (head) {\n        const take = Math.min(BLOCK - used, bytes.length);\n        head.set(bytes.subarray(0, take), used);\n        used += take;\n        bytes = bytes.subarray(take);\n        if (used === BLOCK) {\n          yield head;\n          head = null;\n        }\n      }\n      for (let i = 0; i < bytes.length; i += BLOCK) yield bytes.subarray(i, i + BLOCK);\n    }\n    if (head) yield head.subarray(0, used);\n  }\n  async function* readRows(source, options, stats) {\n    let decoder, parser;\n    for await (const block of blocks(source)) {\n      if (!decoder) {\n        stats.encoding = selectEncoding(block, options.encoding);\n        decoder = new TextDecoder(stats.encoding, { fatal: true });\n      }\n      const text = decode(decoder, block, false);\n      if (!parser) {\n        if (options.delimiter === "auto") Object.assign(stats, sniff(text, block.length === BLOCK));\n        else stats.delimiter = options.delimiter;\n        parser = new Parser(delimiters[stats.delimiter]);\n      }\n      yield* parser.push(text, false);\n      stats.inputBytes += block.length;\n      options.onProgress?.(stats.inputBytes);\n    }\n    yield* parser.push(decode(decoder, void 0, true), true);\n  }\n\n  // src/zip.mjs\n  var encoder = new TextEncoder();\n  var crcTable = Uint32Array.from({ length: 256 }, (_, n) => {\n    for (let i = 0; i < 8; i++) n = n >>> 1 ^ (n & 1 ? 3988292384 : 0);\n    return n;\n  });\n  function checkSize(size) {\n    if (size >= 4294967295) throw new KeepCSVError("ZIP_SIZE");\n    return size;\n  }\n  function header(signature, ...numbers) {\n    const data = new Uint8Array(4 + numbers.reduce((n, x) => n + (Array.isArray(x) ? 4 : 2), 0));\n    const view = new DataView(data.buffer);\n    view.setUint32(0, signature, true);\n    let offset = 4;\n    for (const field of numbers) {\n      if (Array.isArray(field)) {\n        view.setUint32(offset, field[0], true);\n        offset += 4;\n      } else {\n        view.setUint16(offset, field, true);\n        offset += 2;\n      }\n    }\n    return data;\n  }\n  async function* measured(data, state) {\n    let crc = 4294967295;\n    for await (const bytes of data) {\n      state.raw = checkSize(state.raw + bytes.length);\n      for (let i = 0; i < bytes.length; i++) crc = crcTable[(crc ^ bytes[i]) & 255] ^ crc >>> 8;\n      yield bytes;\n    }\n    state.crc = (crc ^ 4294967295) >>> 0;\n  }\n  function getDeflater() {\n    try {\n      return new CompressionStream("deflate-raw");\n    } catch {\n      return null;\n    }\n  }\n  async function* deflate(iterator, compressor) {\n    const input = new ReadableStream({\n      async pull(controller) {\n        const next = await iterator.next();\n        if (next.done) controller.close();\n        else controller.enqueue(next.value);\n      },\n      cancel() {\n        return iterator.return();\n      }\n    });\n    const reader = input.pipeThrough(compressor).getReader();\n    try {\n      for (; ; ) {\n        const chunk = await reader.read();\n        if (chunk.done) return;\n        yield chunk.value;\n      }\n    } finally {\n      await reader.cancel().catch(() => {\n      });\n      reader.releaseLock();\n    }\n  }\n  async function zip(files, write, compress) {\n    const directory = [];\n    let position = 0;\n    async function emit(bytes) {\n      position = checkSize(position + bytes.length);\n      await write(bytes);\n    }\n    for (const [filename, data] of files) {\n      const name = encoder.encode(filename);\n      const offset = position;\n      const state = { raw: 0, packed: 0, crc: 0 };\n      const compressor = compress && typeof data !== "string" ? getDeflater() : null;\n      const fields = [20, 8, compressor ? 8 : 0, 0, 33];\n      await emit(header(67324752, ...fields, [0], [0], [0], name.length, 0));\n      await emit(name);\n      const raw = measured(typeof data === "string" ? [encoder.encode(data)] : data, state);\n      for await (const chunk of compressor ? deflate(raw, compressor) : raw) {\n        state.packed = checkSize(state.packed + chunk.length);\n        await emit(chunk);\n      }\n      const sizes = [[state.crc], [state.packed], [state.raw]];\n      await emit(header(134695760, ...sizes));\n      directory.push(\n        header(33639248, 20, ...fields, ...sizes, name.length, 0, 0, 0, 0, [0], [offset]),\n        name\n      );\n    }\n    const start = position;\n    for (const part of directory) await emit(part);\n    const count = directory.length / 2;\n    await emit(header(101010256, 0, 0, count, count, [position - start], [start], 0));\n    return position;\n  }\n\n  // src/workbook.mjs\n  var XML = \'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\';\n  var SS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";\n  var REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";\n  var PKG = "http://schemas.openxmlformats.org/package/2006";\n  var TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml";\n  var encoder2 = new TextEncoder();\n  var contentTypes = `${XML}<Types xmlns="${PKG}/content-types">\n<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n<Default Extension="xml" ContentType="application/xml"/>\n<Override PartName="/xl/workbook.xml" ContentType="${TYPE}.sheet.main+xml"/>\n<Override PartName="/xl/worksheets/sheet1.xml" ContentType="${TYPE}.worksheet+xml"/>\n<Override PartName="/xl/styles.xml" ContentType="${TYPE}.styles+xml"/>\n</Types>`;\n  var rootRel = `${XML}<Relationships xmlns="${PKG}/relationships">\n<Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/>\n</Relationships>`;\n  var bookRel = `${XML}<Relationships xmlns="${PKG}/relationships">\n<Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/>\n<Relationship Id="rId2" Type="${REL}/styles" Target="styles.xml"/>\n</Relationships>`;\n  var book = `${XML}<workbook xmlns="${SS}" xmlns:r="${REL}">\n<sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets>\n</workbook>`;\n  var styles = `${XML}<styleSheet xmlns="${SS}">\n<fonts count="2">\n<font><sz val="11"/><name val="Calibri"/></font>\n<font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font>\n</fonts>\n<fills count="3">\n<fill><patternFill patternType="none"/></fill>\n<fill><patternFill patternType="gray125"/></fill>\n<fill><patternFill patternType="solid"><fgColor rgb="FF115949"/><bgColor indexed="64"/></patternFill></fill>\n</fills>\n<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>\n<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>\n<cellXfs count="4">\n<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>\n<xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>\n<xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>\n<xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment wrapText="1"/></xf>\n</cellXfs>\n<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>\n</styleSheet>`;\n  function textNode(value) {\n    const escaped = value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\\r", "&#13;");\n    return `<t xml:space="preserve">${escaped}</t>`;\n  }\n  function inline(value) {\n    if (!/_x[0-9a-f]{4}_/i.test(value)) return textNode(value);\n    const parts = value.split(/(?<=_)(?=x[0-9a-f]{4}_)/i);\n    return parts.map((part) => "<r>" + textNode(part) + "</r>").join("");\n  }\n  function cell(ref, value, heading) {\n    const style = heading ? 2 : /[\\r\\n]/.test(value) ? 3 : 1;\n    return `<c r="${ref}" t="inlineStr" s="${style}"><is>${inline(value)}</is></c>`;\n  }\n  function measure(widths, row) {\n    row.forEach((value, index) => {\n      let width = 0;\n      for (const ch of value) {\n        width += ch.codePointAt(0) > 255 ? 2 : 1;\n        if (width >= 48) break;\n      }\n      widths[index] = Math.max(widths[index] || 12, Math.min(width + 4, 52));\n    });\n  }\n  function opening(widths, header2) {\n    const pane = header2 ? \'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>\' : "";\n    const cols = widths.map(\n      (width, index) => `<col min="${index + 1}" max="${index + 1}" width="${width}" customWidth="1"/>`\n    ).join("");\n    return `${XML}<worksheet xmlns="${SS}"><sheetViews><sheetView workbookViewId="0">${pane}</sheetView></sheetViews><sheetFormatPr defaultColWidth="16" defaultRowHeight="15"/><cols>${cols}</cols><sheetData>`;\n  }\n  async function* worksheet(rows, { header: header2, maxSheetBytes }) {\n    const widths = [], sample = [];\n    let weight = 0, n = 0, columns = 0, size = 0, pending = "";\n    function flush() {\n      const bytes = encoder2.encode(pending);\n      pending = "";\n      size += bytes.length;\n      if (size > maxSheetBytes) throw new KeepCSVError("WEB_SIZE");\n      return bytes;\n    }\n    function* append(row) {\n      n++;\n      columns = Math.max(columns, row.length);\n      const heading = header2 && n === 1;\n      pending += `<row r="${n}">`;\n      for (let i = 0; i < row.length; i++) {\n        pending += cell(columnName(i + 1) + n, row[i], heading);\n        if (pending.length >= 65536) yield flush();\n      }\n      pending += "</row>";\n    }\n    function* begin() {\n      pending = opening(widths, header2);\n      for (const row of sample) yield* append(row);\n      sample.length = 0;\n    }\n    for await (const row of rows) {\n      if (!n) {\n        sample.push(row);\n        measure(widths, row);\n        for (const value of row) weight += 16 + value.length;\n        if (sample.length >= 32 || weight >= 131072) yield* begin();\n      } else yield* append(row);\n    }\n    if (!n) yield* begin();\n    pending += "</sheetData>";\n    const range = "A1:" + columnName(columns) + n;\n    if (header2 && n > 1) pending += `<autoFilter ref="${range}"/>`;\n    pending += `<ignoredErrors><ignoredError sqref="${range}" numberStoredAsText="1"/></ignoredErrors></worksheet>`;\n    yield flush();\n  }\n  function writeWorkbook(rows, write, config) {\n    return zip(\n      [\n        ["[Content_Types].xml", contentTypes],\n        ["_rels/.rels", rootRel],\n        ["xl/workbook.xml", book],\n        ["xl/_rels/workbook.xml.rels", bookRel],\n        ["xl/styles.xml", styles],\n        ["xl/worksheets/sheet1.xml", worksheet(rows, config)]\n      ],\n      write,\n      config.compress\n    );\n  }\n\n  // src/index.mjs\n  var defaults = {\n    encoding: "auto",\n    delimiter: "auto",\n    header: true,\n    strict: false,\n    compress: true,\n    onRow: void 0,\n    onProgress: void 0,\n    maxSheetBytes: Infinity\n  };\n  function settings(options) {\n    for (const key of Object.keys(options)) {\n      if (!Object.hasOwn(defaults, key)) throw new TypeError("Unknown option: " + key);\n    }\n    const config = { ...defaults, ...options };\n    if (config.encoding !== "auto" && !encodings.includes(config.encoding)) {\n      throw new TypeError("Unsupported encoding: " + config.encoding);\n    }\n    if (config.delimiter !== "auto" && !Object.hasOwn(delimiters, config.delimiter)) {\n      throw new TypeError("Unsupported delimiter: " + config.delimiter);\n    }\n    for (const flag of ["header", "strict", "compress"]) {\n      if (typeof config[flag] !== "boolean") throw new TypeError(flag + " must be a boolean");\n    }\n    for (const key of ["onRow", "onProgress"]) {\n      if (config[key] !== void 0 && typeof config[key] !== "function") {\n        throw new TypeError(key + " must be a function");\n      }\n    }\n    if (typeof config.maxSheetBytes !== "number" || !(config.maxSheetBytes > 0)) {\n      throw new TypeError("maxSheetBytes must be positive");\n    }\n    return config;\n  }\n  function hint(value) {\n    if (!value) return null;\n    if (/^\\s*[=+@-]/u.test(value)) return "formula";\n    if (/^0[0-9]+$/.test(value)) return "zero";\n    if (/^[0-9]{16,}$/.test(value)) return "long";\n    if (/^\\d+(?:\\.\\d*)?[eE][+-]?\\d+$/.test(value)) return "scientific";\n    if (/^\\d{1,4}[-./]\\d{1,2}(?:[-./]\\d{1,4})?(?:[T ]\\d{1,2}:\\d{2}(?::\\d{2})?Z?)?$/.test(value))\n      return "date";\n    if (/^\\s|\\s$/u.test(value)) return "space";\n    return null;\n  }\n  function initialStats() {\n    return {\n      encoding: null,\n      delimiter: null,\n      ambiguous: false,\n      rows: 0,\n      columns: 0,\n      cells: 0,\n      firstWidth: 0,\n      uneven: 0,\n      firstUneven: null,\n      highlighted: 0,\n      hints: { zero: 0, long: 0, date: 0, scientific: 0, formula: 0, space: 0 },\n      first: {},\n      inputBytes: 0\n    };\n  }\n  async function* records(source, config, stats) {\n    var _a;\n    for await (const row of readRows(source, config, stats)) {\n      stats.rows++;\n      if (stats.rows === 1) stats.firstWidth = row.length;\n      if (row.length !== stats.firstWidth) {\n        stats.uneven++;\n        stats.firstUneven ?? (stats.firstUneven = { row: stats.rows, fields: row.length, expected: stats.firstWidth });\n        if (config.strict) throw new KeepCSVError("RAGGED", stats.firstUneven);\n      }\n      stats.columns = Math.max(stats.columns, row.length);\n      stats.cells += row.length;\n      for (let i = 0; i < row.length; i++) {\n        const key = hint(row[i]);\n        if (key) {\n          stats.hints[key]++;\n          stats.highlighted++;\n          (_a = stats.first)[key] ?? (_a[key] = columnName(i + 1) + stats.rows);\n        }\n      }\n      config.onRow?.(row.slice(), stats.rows);\n      yield row;\n    }\n  }\n  async function convert(source, write, options = {}) {\n    if (typeof write !== "function") throw new TypeError("Expected a byte sink function.");\n    const stats = initialStats();\n    const config = settings(options);\n    const rows = records(source, config, stats);\n    stats.outputBytes = await writeWorkbook(rows, write, config);\n    return stats;\n  }\n\n  // web/worker.mjs\n  var MIB = 1024 * 1024;\n  var MAX_SHEET = 192 * MIB;\n  var MAX_ROWS = 100;\n  var MAX_COLUMNS = 24;\n  async function* readFile(file) {\n    const block = MIB / 4;\n    for (let i = 0; i < file.size; i += block) {\n      yield new Uint8Array(await file.slice(i, i + block).arrayBuffer());\n    }\n  }\n  function previewCell(value) {\n    const end = /[\\uD800-\\uDBFF]/.test(value.charAt(299)) ? 299 : 300;\n    return { text: value.slice(0, end), clipped: value.length > end, kind: hint(value) };\n  }\n  self.onmessage = async ({ data: { file, options } }) => {\n    const parts = [], preview = [];\n    let last = 0;\n    try {\n      const stats = await convert(\n        readFile(file),\n        (bytes) => {\n          parts.push(bytes);\n        },\n        {\n          ...options,\n          maxSheetBytes: MAX_SHEET,\n          onRow(row, n) {\n            if (n <= MAX_ROWS) preview.push(row.slice(0, MAX_COLUMNS).map(previewCell));\n          },\n          onProgress(bytes) {\n            const now = performance.now();\n            if (now - last >= 100) {\n              self.postMessage({ type: "progress", percent: Math.floor(100 * bytes / file.size) });\n              last = now;\n            }\n          }\n        }\n      );\n      const blob = new Blob(parts, {\n        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"\n      });\n      self.postMessage({ type: "done", blob, stats, preview });\n    } catch (err) {\n      self.postMessage({\n        type: "error",\n        code: err instanceof KeepCSVError ? err.code : "READ",\n        details: err.details\n      });\n    }\n  };\n})();\n'], { type: "text/javascript" }));
+      const worker = state.worker = new Worker(state.workerURL);
+      worker.onmessage = ({ data }) => {
+        if (worker !== state.worker) return;
+        if (data.type === "progress") {
+          $("progress").value = data.percent;
+          return;
+        }
+        if (data.type === "error") return fail(data.code, data.details);
+        clear();
+        state.data = data;
+        state.url = URL.createObjectURL(data.blob);
+        render();
+      };
+      worker.onerror = () => {
+        if (worker === state.worker) fail("WORKER");
+      };
+      worker.postMessage({ file, options: options() });
+    } catch {
+      fail("WORKER");
+    }
+  }
+  function useFile(file, pasted = null) {
+    state.file = file;
+    state.pasted = pasted;
+    $("encoding").value = "auto";
+    $("delimiter").value = "auto";
+    run();
+  }
+  function reset() {
+    $("header").checked = true;
+    useFile(null);
+    $("choose").focus({ preventScroll: true });
+  }
+  function details() {
+    const { stats: s } = state.data;
+    const root = $("breakdown");
+    root.replaceChildren();
+    const table = make("table", "");
+    const header = table.createTHead().insertRow();
+    header.append(make("th", t.kind), make("th", t.number), make("th", t.first));
+    const body = table.createTBody();
+    for (const [key, count] of Object.entries(s.hints)) {
+      const line = body.insertRow();
+      line.append(make("td", t[key]), make("td", format(count)), make("td", s.first[key] || "—"));
+    }
+    root.append(table);
+    text(
+      "detected",
+      friendly(s.encoding) + " · " + t[s.delimiter] + " · " + $("dimensions").textContent
+    );
+    $("details-dialog").showModal();
+  }
+  $("grid").addEventListener("click", (e) => {
+    const td = e.target.closest("td[data-row]");
+    if (td) selectCell(td);
+  });
+  $("scroll").addEventListener("keydown", (e) => {
+    if (!state.selection || e.altKey || e.ctrlKey || e.metaKey) return;
+    const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowRight: [0, 1], ArrowLeft: [0, -1] };
+    if (!Object.hasOwn(moves, e.key)) return;
+    e.preventDefault();
+    const [dr, dc] = moves[e.key];
+    const row = Number(state.selection.dataset.row) + dr;
+    const col = Number(state.selection.dataset.col) + dc;
+    const cell = $("grid").tBodies[0].rows[row]?.cells[col + 1];
+    if (cell?.tagName === "TD") {
+      selectCell(cell);
+      cell.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  });
+  $("choose").onclick = () => $("file").click();
+  $("file").onchange = (e) => {
+    const file = e.target.files[0];
+    if (file) useFile(file);
+    e.target.value = "";
+  };
+  $("drop").onclick = (e) => {
+    if (!e.target.closest("button")) $("file").click();
+  };
+  for (const id of ["encoding", "delimiter", "header"]) $(id).onchange = run;
+  for (const id of ["en", "zh"])
+    $(id).onclick = () => {
+      if (state.lang !== id) setLanguage(id);
+    };
+  $("reset").onclick = reset;
+  $("cancel").onclick = reset;
+  $("retry").onclick = run;
+  $("details").onclick = details;
+  $("help").onclick = $("about").onclick = () => $("help-dialog").showModal();
+  document.querySelectorAll(".close").forEach((el) => el.onclick = () => el.closest("dialog").close());
+  var input = $("text-input");
+  function showPaste(value = "") {
+    input.value = value;
+    $("apply").disabled = !value;
+    $("paste-dialog").showModal();
+    input.focus();
+  }
+  $("paste").onclick = () => showPaste(state.pasted || "");
+  $("paste-dialog").onclose = () => {
+    input.value = "";
+  };
+  input.oninput = () => {
+    $("apply").disabled = !input.value;
+  };
+  $("apply").onclick = () => {
+    const file = new File([input.value], "pasted.csv", { type: "text/csv" });
+    $("paste-dialog").close();
+    useFile(file, input.value);
+  };
+  document.addEventListener("paste", (e) => {
+    if (document.querySelector("dialog[open]") || e.target.closest("textarea,input")) return;
+    const data = e.clipboardData?.getData("text/plain");
+    if (data) {
+      e.preventDefault();
+      showPaste(data);
+    }
+  });
+  for (const event of ["dragover", "drop"]) {
+    document.addEventListener(event, (e) => {
+      e.preventDefault();
+      if (document.querySelector("dialog[open]")) return;
+      const dropping = event === "drop";
+      $("drop").classList.toggle("dragging", !dropping);
+      if (!dropping) return;
+      const files = e.dataTransfer.files;
+      if (files.length === 1) useFile(files[0]);
+      else if (files.length > 1) {
+        state.file = state.pasted = null;
+        fail("MULTIPLE");
+      }
+    });
+  }
+  document.addEventListener("dragleave", (e) => {
+    if (!e.relatedTarget) $("drop").classList.remove("dragging");
+  });
+  setLanguage(state.lang);
+})();
+</script>
+</body>
+</html>

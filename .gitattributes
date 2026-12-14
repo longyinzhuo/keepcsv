@@ -1,0 +1,4 @@
+v*/** -text
+*.zip binary
+*.tgz binary
+*.html linguist-generated=true
