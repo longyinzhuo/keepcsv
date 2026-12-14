@@ -1,18 +1,20 @@
 # KeepCSV
 
-[简体中文](README.zh-CN.md) · [Example CSV](examples/orders.csv) · [Developer guide](CONTRIBUTING.md) · [MIT](LICENSE)
+[简体中文](README.zh-CN.md) · [Release v1.0.0](https://github.com/longyinzhuo/keepcsv/releases/tag/v1.0.0) · [Report a problem](https://github.com/longyinzhuo/keepcsv/issues/new/choose) · [MIT](LICENSE)
 
 **Convert CSV to Excel without losing the original text.** KeepCSV writes each field to a real `.xlsx` workbook as a string. An order ID stays searchable, a postal code keeps its zeros, and a formula-like note stays a note. Use the offline HTML file or the streaming Node.js CLI. Both use the same parser and workbook writer.
+
+**[Download the offline app (ZIP)](https://raw.githubusercontent.com/longyinzhuo/keepcsv/3b52472c4fff24daa49260fa38431659a335f1fa/v1.0.0/KeepCSV-1.0.0-offline.zip)** · [CLI package](https://raw.githubusercontent.com/longyinzhuo/keepcsv/3b52472c4fff24daa49260fa38431659a335f1fa/v1.0.0/keepcsv-1.0.0.tgz) · [Source code](https://raw.githubusercontent.com/longyinzhuo/keepcsv/3b52472c4fff24daa49260fa38431659a335f1fa/v1.0.0/keepcsv-1.0.0-source.zip) · [SHA-256 checksums](https://raw.githubusercontent.com/longyinzhuo/keepcsv/3b52472c4fff24daa49260fa38431659a335f1fa/v1.0.0/SHA256SUMS.txt)
 
 ![The offline converter showing a preview with leading zeros and 18-digit order IDs](docs/preview.png)
 
 ## Open the app
 
-1. Download the source ZIP, extract it and open **`index.html`** in a current browser. No server, account, install or internet connection is required after download.
+1. Extract the offline ZIP and open **`KeepCSV/index.html`** in a current browser. The source ZIP has the same `index.html` at its project root. No server, account, install or internet connection is required after download.
 2. Drop a CSV or TSV, choose a file, or paste tabular text. Check the preview. If the columns or characters look wrong, choose the delimiter or encoding explicitly.
 3. Select **Download XLSX**. Open the resulting workbook in a spreadsheet application. Keep the original CSV for reference.
 
-The sample displays a real conversion. Use the arrow keys while the preview is focused, or click a cell to see its value. A yellow background identifies text a spreadsheet may reinterpret. **See details** lists the counts and first location of each pattern. Hints are advisory and never change the output.
+The [sample CSV](examples/orders.csv) loads automatically and goes through the same conversion as your file. Use the arrow keys while the preview is focused, or click a cell to see its value. A yellow background identifies text a spreadsheet may reinterpret. **See details** lists the counts and first location of each pattern. Hints are advisory and never change the output.
 
 | CSV field            | XLSX text            | Why it matters                              |
 | -------------------- | -------------------- | ------------------------------------------- |
@@ -34,7 +36,7 @@ node bin/keepcsv.mjs --check --json examples/orders.zh-CN.csv
 node bin/keepcsv.mjs --encoding gb18030 --delimiter semicolon export.csv export.xlsx
 ```
 
-For the short command, run `npm install --global . --ignore-scripts` from the source directory. You can also install a locally downloaded CLI tarball with `npm install --global ./keepcsv-1.0.0.tgz --ignore-scripts`. No registry release is required.
+For the short command, run `npm install --global . --ignore-scripts` from the source directory. You can also install the [local CLI tarball](https://raw.githubusercontent.com/longyinzhuo/keepcsv/3b52472c4fff24daa49260fa38431659a335f1fa/v1.0.0/keepcsv-1.0.0.tgz) with `npm install --global ./keepcsv-1.0.0.tgz --ignore-scripts`. No registry release is required.
 
 ```sh
 keepcsv orders.csv

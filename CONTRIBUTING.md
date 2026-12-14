@@ -44,6 +44,6 @@ Keep the browser and CLI on one conversion path. A new parser case should includ
 
 For each change, explain the affected input or workflow and the checks you ran. Maintainers can reproduce the report before merging and record user-visible changes in [CHANGELOG.md](CHANGELOG.md). Keep reports factual, link related issues when they exist, and never request customer files.
 
-Before tagging a release, check the version in `package.json` and `package-lock.json`, build a clean checkout and run the suites above. Check `git diff --exit-code -- index.html` and review `npm pack --dry-run`. Test the offline download and CLI package independently, then attach the HTML, source archive, CLI tarball and checksums to the release.
+Before tagging a release, check the version in `package.json` and `package-lock.json`, build a clean checkout and run the suites above. Check `git diff --exit-code -- index.html` and review `npm pack --dry-run`. Test the offline download and CLI package independently. Publish the HTML, offline ZIP, source archive, CLI tarball and SHA-256 checksums together. For files in the dedicated [release-files branch](https://github.com/longyinzhuo/keepcsv/tree/release-files), use a new version directory, retain older files and link the release notes to the full commit ID. Download the public copies and verify their hashes before updating both guides.
 
 By contributing, you agree to license your contribution under the [MIT license](LICENSE).

@@ -1,18 +1,20 @@
 # KeepCSV
 
-[English](README.md) · [中文示例](examples/orders.zh-CN.csv) · [参与开发](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
+[English](README.md) · [v1.0.0 发行说明](https://github.com/longyinzhuo/keepcsv/releases/tag/v1.0.0) · [反馈问题](https://github.com/longyinzhuo/keepcsv/issues/new/choose) · [MIT 许可证](LICENSE)
 
 **把 CSV 转成 Excel，保留原来的每一位。** KeepCSV 将每个字段写成真正的 `.xlsx` 文本单元格。商品编号不会丢掉前导零，长订单号不会被四舍五入，类似公式的备注也会原样显示。离线网页和命令行使用同一套转换逻辑。
+
+**[下载离线版（ZIP）](https://raw.githubusercontent.com/longyinzhuo/keepcsv/3b52472c4fff24daa49260fa38431659a335f1fa/v1.0.0/KeepCSV-1.0.0-offline.zip)** · [命令行安装包](https://raw.githubusercontent.com/longyinzhuo/keepcsv/3b52472c4fff24daa49260fa38431659a335f1fa/v1.0.0/keepcsv-1.0.0.tgz) · [完整源码](https://raw.githubusercontent.com/longyinzhuo/keepcsv/3b52472c4fff24daa49260fa38431659a335f1fa/v1.0.0/keepcsv-1.0.0-source.zip) · [SHA-256 校验和](https://raw.githubusercontent.com/longyinzhuo/keepcsv/3b52472c4fff24daa49260fa38431659a335f1fa/v1.0.0/SHA256SUMS.txt)
 
 ![KeepCSV 中文界面，显示前导零、18 位订单号及单元格明细](docs/preview-zh.png)
 
 ## 直接使用
 
-1. 下载源码压缩包，解压后用新版浏览器打开 **`index.html`**。无需安装或登录，下载后可以断网使用。
+1. 解压离线版，用新版浏览器打开 **`KeepCSV/index.html`**。如果下载的是源码包，请打开项目根目录中的 `index.html`。无需安装或登录，下载后可以断网使用。
 2. 拖放 CSV、TSV 或 TXT 文件，也可以粘贴表格数据。核对预览中的列数、中文、长编号等。旧版中文系统导出的文件出现乱码时，可以尝试选择 **GB18030**。
 3. 点击 **下载 XLSX**，在 Excel 或其他表格软件中打开。建议保留原始 CSV 作为核对依据。
 
-打开页面时看到的示例由转换器现场生成。点击单元格或在预览区内使用方向键，可以查看原文。黄色底纹标出表格软件容易自动改写的内容。选择**查看明细**可了解各类提示的数量和首个位置。提示仅供参考，所有字段都会写成文本。
+打开页面后，转换器会自动读取[中文示例](examples/orders.zh-CN.csv)并生成预览。点击单元格或在预览区内使用方向键，可以查看原文。黄色底纹标出表格软件容易自动改写的内容。选择**查看明细**可了解各类提示的数量和首个位置。提示仅供参考，所有字段都会写成文本。
 
 | CSV 中的原文         | 工作簿中的文本       | 适用场景             |
 | -------------------- | -------------------- | -------------------- |
