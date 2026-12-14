@@ -28,7 +28,7 @@ export const messages = {
     sample: 'Sample',
     details: 'See details',
     previewMeta: (r, c) =>
-      `${r} ${r === 1 ? 'row' : 'rows'} × ${c} ${c === 1 ? 'column' : 'columns'}`,
+      `${r} ${r === '1' ? 'row' : 'rows'} × ${c} ${c === '1' ? 'column' : 'columns'}`,
     limited: (r, c) => `Showing ${r} rows × ${c} columns. The download includes the entire file.`,
     working: 'Preparing your workbook…',
     cancel: 'Cancel',
@@ -37,7 +37,7 @@ export const messages = {
     close: 'Close',
     finished: 'Your workbook is ready.',
     hints: (n) =>
-      n === 1 ? '1 value may change in a CSV viewer' : `${n} values may change in a CSV viewer`,
+      n === '1' ? '1 value may change in a CSV viewer' : `${n} values may change in a CSV viewer`,
     noHints: 'All cells will be saved as text',
     empty: 'Empty field',
     plain: 'Text',

@@ -132,6 +132,9 @@ try {
   assert.ok(await page.isHidden('#download'));
   assert.equal(await page.getAttribute('#download', 'href'), null);
   assert.match(await page.textContent('#message'), /B2/);
+  await load(page, 'single.csv', '007');
+  assert.equal(await page.textContent('#dimensions'), '1 row × 1 column');
+  assert.match(await page.textContent('#hint-count'), /^1 value may/);
   await load(page, 'empty.csv', '');
   assert.match(await page.textContent('#message'), /No records/);
   await load(page, 'orders.xlsx', 'PK');

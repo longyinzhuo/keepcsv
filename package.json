@@ -21,7 +21,11 @@
     "bin",
     "examples",
     "README.zh-CN.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "docs",
+    "index.html"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",

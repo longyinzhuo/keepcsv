@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'; worker-src blob:; img-src data:; script-src 'sha256-fT+OS+UG34x6PSsZI+yiH06RGP4V8sVPk/hjYaiJ0qs='; style-src 'sha256-DbzS5EiVH/3Hn4dgXNm1JAlfYN4aMNkBzFSuymQe9L4='">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'; worker-src blob:; img-src data:; script-src 'sha256-uVUBWW+jfwaoMa2POaMxcL+uPrESLCIMMnx66o0gmlk='; style-src 'sha256-DbzS5EiVH/3Hn4dgXNm1JAlfYN4aMNkBzFSuymQe9L4='">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="description" content="Convert CSV to XLSX offline, keeping leading zeros, long IDs and formula-like values as text.">
@@ -1202,7 +1202,7 @@ textarea {
       preview: "Excel preview",
       sample: "Sample",
       details: "See details",
-      previewMeta: (r, c) => `${r} ${r === 1 ? "row" : "rows"} × ${c} ${c === 1 ? "column" : "columns"}`,
+      previewMeta: (r, c) => `${r} ${r === "1" ? "row" : "rows"} × ${c} ${c === "1" ? "column" : "columns"}`,
       limited: (r, c) => `Showing ${r} rows × ${c} columns. The download includes the entire file.`,
       working: "Preparing your workbook…",
       cancel: "Cancel",
@@ -1210,7 +1210,7 @@ textarea {
       failed: "Could not convert this file",
       close: "Close",
       finished: "Your workbook is ready.",
-      hints: (n) => n === 1 ? "1 value may change in a CSV viewer" : `${n} values may change in a CSV viewer`,
+      hints: (n) => n === "1" ? "1 value may change in a CSV viewer" : `${n} values may change in a CSV viewer`,
       noHints: "All cells will be saved as text",
       empty: "Empty field",
       plain: "Text",
