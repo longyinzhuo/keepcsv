@@ -1,0 +1,5 @@
+index.html
+package-lock.json
+dist/
+examples/
+*.svg

@@ -1,0 +1,39 @@
+{
+  "name": "keepcsv",
+  "version": "1.0.0",
+  "description": "Turn CSV into XLSX offline. Keep leading zeros, long IDs, dates and formula-like fields as text.",
+  "license": "MIT",
+  "author": "longyinzhuo",
+  "type": "module",
+  "exports": "./src/index.mjs",
+  "bin": {
+    "keepcsv": "./bin/keepcsv.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/longyinzhuo/keepcsv.git"
+  },
+  "files": [
+    "src",
+    "bin",
+    "examples",
+    "README.zh-CN.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:interop": "python3 test/interop.py",
+    "test:browser": "node test/browser.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "prettier": "3.10.3"
+  }
+}
